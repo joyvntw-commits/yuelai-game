@@ -988,7 +988,7 @@ function handleGameOver() {
   const cStr = CFG.CONSOLATION_SCORE.toLocaleString('en-US');
   const tStr = CFG.TARGET_SCORE.toLocaleString('en-US');
   if (score >= CFG.CONSOLATION_SCORE && !hasClaimedToday()) {
-    subEl.innerHTML = '本局累積 <strong>' + score.toLocaleString('en-US') + ' 分</strong>，已突破 ' + cStr + ' 分鼓勵線！<br>距離 ' + tStr + ' 分全獎池盲盒還差一點，但您可以領取「主廚飲料加購鼓勵券」（但每日限領一次，現在領走今天就無法再抽 6 大盲盒（含免費主食）囉！）：';
+    subEl.innerHTML = '本局累積 <strong>' + score.toLocaleString('en-US') + ' 分</strong>！已可領取「飲料加購券」，但<strong>每日限領一次</strong>，現在領走今天就無法再抽 6 大盲盒（含免費主食）囉！';
     actionEl.innerHTML = '<button class="btn navy" onclick="closeModal(\'gameOverModal\'); requireStorePinThen(function () { issueConsolationTicket(); });">' + iconSVG('gift', 22, true) + '確定放棄盲盒，現在領飲料券</button>';
   } else if (hasClaimedToday()) {
     subEl.innerHTML = '本局得分 <strong>' + score.toLocaleString('en-US') + ' 分</strong>！您今日已領過專屬好禮，歡迎繼續挑戰最高分。';
