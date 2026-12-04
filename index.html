@@ -25,7 +25,10 @@
   --font-slab: 'Alfa Slab One', 'Noto Serif TC', serif;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; }
+html, body {
+  margin: 0;
+  overscroll-behavior-y: contain;
+}
 body {
   min-height: 100vh;
   background-color: var(--navy);
@@ -45,10 +48,10 @@ body {
 .app {
   width: 100%;
   max-width: 440px;
-  padding: 12px 14px 20px;
+  padding: 6px 12px 14px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
 }
 [hidden] { display: none !important; }
 .ic { flex: none; vertical-align: middle; }
@@ -103,19 +106,23 @@ body {
 .pips i.on { background: var(--orange); }
 
 /* 盤面 */
+/* 盤面 */
 .board-wrap {
-  border: 3px solid var(--ink); border-radius: 10px; box-shadow: 5px 5px 0 var(--ink);
+  width: 100%;
+  border: 3px solid var(--ink); border-radius: 10px; box-shadow: 4px 4px 0 var(--ink);
   background-color: var(--board);
   background-image: radial-gradient(#1A3F66 1px, transparent 1.6px);
   background-size: 8px 8px;
   line-height: 0; overflow: hidden;
+  touch-action: none;
 }
-canvas { display: block; width: 100%; aspect-ratio: 380 / 520; touch-action: none; cursor: crosshair; }
-
-.foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; color: var(--paper); padding: 0 2px; }
-.foot .diamond { color: var(--orange); }
-.btn-demo { font: inherit; font-size: 11px; font-weight: 700; background: var(--paper); color: var(--ink); border: 2px dashed var(--orange-d); border-radius: 6px; padding: 4px 8px; cursor: pointer; }
-
+canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 380 / 520;
+  touch-action: none;
+  cursor: crosshair;
+}
 /* 彈窗 */
 .modal-overlay { position: fixed; inset: 0; background: rgba(8, 22, 40, 0.78); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
 .modal-overlay.active { display: flex; }
@@ -795,15 +802,42 @@ function swapBubbles() {
   sparkle(NEXT_X, NEXT_Y, 4);
 }
 let downInSlot = false;
-canvas.addEventListener('pointermove', function (e) { updateAim(e); });
-canvas.addEventListener('pointerdown', function (e) { downInSlot = CFG.ENABLE_SWAP && inNextSlot(canvasPoint(e)); if (!downInSlot) updateAim(e); });
-canvas.addEventListener('pointerup', function (e) {
+let isAiming = false;
+canvas.addEventListener('pointerdown', function (e) {
   if (modalOpen()) return;
-  if (downInSlot && inNextSlot(canvasPoint(e))) { downInSlot = false; swapBubbles(); return; }
-  downInSlot = false;
-  updateAim(e); shootBubble();
+  downInSlot = CFG.ENABLE_SWAP && inNextSlot(canvasPoint(e));
+  if (!downInSlot) {
+    isAiming = true;
+    updateAim(e);
+  }
 });
-canvas.addEventListener('pointercancel', function () { downInSlot = false; });
+window.addEventListener('pointermove', function (e) {
+  if (isAiming) {
+    if (e.cancelable) e.preventDefault();
+    updateAim(e);
+  }
+}, { passive: false });
+canvas.addEventListener('touchmove', function (e) {
+  if (e.cancelable) e.preventDefault();
+}, { passive: false });
+window.addEventListener('pointerup', function (e) {
+  if (modalOpen()) { isAiming = false; downInSlot = false; return; }
+  if (downInSlot && inNextSlot(canvasPoint(e))) {
+    downInSlot = false;
+    swapBubbles();
+    return;
+  }
+  downInSlot = false;
+  if (isAiming) {
+    isAiming = false;
+    updateAim(e);
+    shootBubble();
+  }
+});
+window.addEventListener('pointercancel', function () {
+  downInSlot = false;
+  isAiming = false;
+});
 
 // ---------- 規則 ----------
 function hitsGrid(x, y) {
@@ -1317,6 +1351,16 @@ syncCloudConfig();
 buildPoolGrid();
 resetGame();
 updateTicketBadge();
+function autoFocusGameBoard() {
+  if (hasClaimedToday()) return;
+  setTimeout(function () {
+    const scoreCard = document.querySelector('.score-card');
+    if (scoreCard) {
+      scoreCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, 150);
+}
+autoFocusGameBoard();
 requestAnimationFrame(gameLoop);
 </script>
 </body>
