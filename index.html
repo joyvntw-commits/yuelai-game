@@ -136,6 +136,16 @@ canvas {
 .modal-sub { margin: 0 0 12px; font-size: 13px; line-height: 1.65; color: var(--muted); }
 .modal-sub strong { color: var(--ink); }
 
+.foot {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 700; color: #FBF1DC;
+  padding: 2px 4px; flex: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+.foot .diamond { color: #F28A1E; }
+  
+.btn-demo { font: inherit; font-size: 11px; font-weight: 700; background: var(--paper); color: var(--ink); border: 2px dashed var(--orange-d); border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+  
 .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 10px; font-family: var(--font); font-weight: 700; font-size: 15px; color: var(--ink); background: var(--paper-2); border: 3px solid var(--ink); border-radius: 6px; box-shadow: 4px 4px 0 var(--ink); cursor: pointer; }
 .btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
 .btn:focus-visible, .btn-ticket:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
