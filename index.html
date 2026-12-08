@@ -234,7 +234,7 @@ canvas {
   <div class="foot">
     <span><span class="diamond">◆</span> <span id="footL1">3,500</span> 分　飲料加購券</span>
     <button class="btn-demo" id="btnDemo" onclick="triggerWinDemo()" hidden>測試抽盲盒</button>
-    <span><span class="diamond">◆</span> <span id="footL2">6,500</span> 分　六選一盲盒</span>
+    <span><span class="diamond">◆</span> <span id="footL2">6,500</span> 分　盲盒抽獎</span>
   </div>
 </div>
 
@@ -354,7 +354,7 @@ const CFG = {
   SCORE_SCALE: 0.46,           // 3,500 分以前的得分倍率
   SCORE_SCALE_LATE: 0.24,      // 3,500 分以後（衝 6,500 分）的得分倍率
   DROP_EVERY: 7,               // 每發射幾發，天花板就下移一排
-  DROP_EVERY_LATE: 4,          // 達 3,500 分後改用的發數
+  DROP_EVERY_LATE: 5,          // 達 3,500 分後改用的發數
   ENABLE_ORDERS: true,         // 客人點單（完成加分）
   ORDER_BONUS: 300,            // 完成一張點單的基礎加分
   ORDER_RELIEF: 0,             // 完成點單時額外延後下移幾發
@@ -372,12 +372,23 @@ const CONSOLATION_TICKET = {
   desc: '憑券來店點任一主食（150元以上），可用 50 元加購原價 80 元招牌飲料一杯（每份主食限兌換一張）。'
 };
 
+// ==========================================================
+// 【筆記：盲盒獎項機率設定（五項 weight 加起來 = 100）】
+// ▶ 目前設定為【首週宣傳加碼版】：加購券 50%，實體好禮提高至 50%
+// ▶ 一週後要調回【日常穩定版】，只要把下面 5 個 weight 數字改回：
+//    idx 0 (飲料加購): 69
+//    idx 1 (冰箱飲料): 12
+//    idx 2 (免費炸蝦片): 8
+//    idx 3 (現做招牌飲): 6
+//    idx 4 (主廚加肉券): 5
+// ==========================================================
+
 const PRIZES = [
-  { idx: 0, weight: 69, icon: 'drink',    label: '80元飲品<br>買一送一', tag: '熱門飲品好禮', title: '80 元招牌飲料「買一送一」或「單杯加購 50 元」二選一', desc: '適用：越式煉乳咖啡、冰咖啡、金桔話梅飲、泰式香蘭飲、羅望子飲（每份主食限兌換一張）。' },
-  { idx: 1, weight: 12, icon: 'bottle',   label: '冰箱飲料<br>任選一瓶', tag: '清涼暢飲券', title: '免費兌換「冰箱飲料任選一瓶」（10–30 元品項）', desc: '當餐核銷自取一瓶，或 30 天內下次來店點任一主食免費兌換（每份主食限兌換一張）。' },
-  { idx: 2, weight: 8,  icon: 'chips',    label: '免費炸蝦片<br>一份', tag: '香酥點心券', title: '免費兌換「炸蝦片一份」（價值 80 元）', desc: '當餐核銷現炸出餐，或 30 天內下次來店點任一主食免費兌換（每份主食限兌換一張）。' },
-  { idx: 3, weight: 6,  icon: 'cocktail', label: '現做招牌<br>飲料一杯', tag: '招牌現調飲品券', title: '免費兌換「80 元現做招牌飲料一杯」', desc: '五款招牌飲品任選一杯，當餐出杯或 30 天內下次來店點任一主食免費兌換（每份主食限兌換一張）。' },
-  { idx: 4, weight: 5,  icon: 'meat',     label: '主廚加肉券<br>免費加肉', tag: '主廚加菜驚喜券', title: '免費兌換「加料肉片一份」', desc: '限當餐或 30 天內下次來店點湯麵、乾拌類主食，核銷後由廚房直接幫您加肉（每份主食限兌換一張）。' }
+  { idx: 0, weight: 40, icon: 'drink',    label: '80元飲品<br>買一送一', tag: '熱門飲品好禮', title: '80 元招牌飲料「買一送一」或「單杯加購 50 元」二選一', desc: '適用：越式煉乳咖啡、冰咖啡、金桔話梅飲、泰式香蘭飲、羅望子飲（每份主食限兌換一張）。' },
+  { idx: 1, weight: 25, icon: 'bottle',   label: '冰箱飲料<br>任選一瓶', tag: '清涼暢飲券', title: '免費兌換「冰箱飲料任選一瓶」（10–30 元品項）', desc: '當餐核銷自取一瓶，或 30 天內下次來店點任一主食免費兌換（每份主食限兌換一張）。' },
+  { idx: 2, weight: 16,  icon: 'chips',    label: '免費炸蝦片<br>一份', tag: '香酥點心券', title: '免費兌換「炸蝦片一份」（價值 80 元）', desc: '當餐核銷現炸出餐，或 30 天內下次來店點任一主食免費兌換（每份主食限兌換一張）。' },
+  { idx: 3, weight: 10,  icon: 'cocktail', label: '現做招牌<br>飲料一杯', tag: '招牌現調飲品券', title: '免費兌換「80 元現做招牌飲料一杯」', desc: '五款招牌飲品任選一杯，當餐出杯或 30 天內下次來店點任一主食免費兌換（每份主食限兌換一張）。' },
+  { idx: 4, weight: 9,  icon: 'meat',     label: '主廚加肉券<br>免費加肉', tag: '主廚加菜驚喜券', title: '免費兌換「加料肉片一份」', desc: '限當餐或 30 天內下次來店點湯麵、乾拌類主食，核銷後由廚房直接幫您加肉（每份主食限兌換一張）。' }
 ];
 const GRAND_PRIZE = { idx: 5, icon: 'bowl', label: '免費招牌<br>主食一份', tag: '傳說級頭獎', title: '免費兌換「招牌主食一份」（最高價值 200 元）', desc: '湯麵類或乾拌類主食任選一份！不折抵已結帳金額，可選「當餐外帶一份 / 現場多點一份 / 30天內下次來店點任一主食兌換」（每份主食限兌換一張）。' };
 const GRAND_EVERY_PLAYS = 100;
@@ -519,6 +530,11 @@ const TYPES = [
 ];
 const STONE = 99, CRACK = 98, BOMB = 90, WILD = 91, LINE = 92;
 const SPECIAL_NAMES = { 90: '辣椒炸彈！', 91: '百搭香蘭！', 92: '青檸橫掃！' };
+const SPECIAL_TIPS = {
+  90: '🔥 辣椒炸彈：擊中炸掉周圍一圈！',
+  91: '🌿 百搭香蘭：自動變成相鄰顏色！',
+  92: '🍋 青檸橫掃：整排泡泡全部消除！'
+};
 const TAU = Math.PI * 2;
 const INK = '#10243E';
 
@@ -721,8 +737,18 @@ function updateUI() {
   document.getElementById('scoreText').innerText = score.toLocaleString('en-US');
   document.getElementById('progressFill').style.width = Math.min(100, score / CFG.TARGET_SCORE * 100) + '%';
   document.getElementById('shotsLeftText').innerText = '剩 ' + shotsBeforeDrop + ' 發';
-  document.getElementById('claimBar').hidden = !(score >= CFG.CONSOLATION_SCORE && !hasClaimedToday() && !hasWonThisRound);
+  const bar = document.getElementById('claimBar');
+  if (!hasClaimedToday() && score >= CFG.TARGET_SCORE) {
+    bar.hidden = false;
+    bar.innerHTML = '<span>🎉 已破關 <strong>' + CFG.TARGET_SCORE.toLocaleString('en-US') + '</strong> 分！可抽 6 大盲盒</span><button onclick="requireStorePinThen(function () { openPoolModal(); })">立即抽盲盒</button>';
+  } else if (!hasClaimedToday() && score >= CFG.CONSOLATION_SCORE) {
+    bar.hidden = false;
+    bar.innerHTML = '<span>已達 <strong>' + CFG.CONSOLATION_SCORE.toLocaleString('en-US') + '</strong> 分！可領飲料加購券</span><button onclick="openConfirmClaimModal()">現在領取（結束本局）</button>';
+  } else {
+    bar.hidden = true;
+  }
 }
+  
 
 // ---------- 客人點單 ----------
 function newOrder() {
@@ -1021,7 +1047,10 @@ function handleGameOver() {
   const actionEl = document.getElementById('consolationActionArea');
   const cStr = CFG.CONSOLATION_SCORE.toLocaleString('en-US');
   const tStr = CFG.TARGET_SCORE.toLocaleString('en-US');
-  if (score >= CFG.CONSOLATION_SCORE && !hasClaimedToday()) {
+  if (score >= CFG.TARGET_SCORE && !hasClaimedToday()) {
+    subEl.innerHTML = '太強啦！本局累積 <strong>' + score.toLocaleString('en-US') + ' 分</strong>，已達成 <strong>' + tStr + ' 分破關門檻</strong>！可以直接開啟全店 6 大好禮盲盒（含免費主食）囉！';
+    actionEl.innerHTML = '<button class="btn primary" onclick="closeModal(\'gameOverModal\'); requireStorePinThen(function () { openPoolModal(); });">' + iconSVG('gift', 22, true) + '立即開啟 6 大好禮盲盒</button>';
+  } else if (score >= CFG.CONSOLATION_SCORE && !hasClaimedToday()) {
     subEl.innerHTML = '本局累積 <strong>' + score.toLocaleString('en-US') + ' 分</strong>！已可領取「飲料加購券」，但<strong>每日限領一次</strong>，現在領走今天就無法再抽 6 大盲盒（含免費主食）囉！';
     actionEl.innerHTML = '<button class="btn navy" onclick="closeModal(\'gameOverModal\'); requireStorePinThen(function () { issueConsolationTicket(); });">' + iconSVG('gift', 22, true) + '確定放棄盲盒，現在領飲料券</button>';
   } else if (hasClaimedToday()) {
@@ -1169,7 +1198,24 @@ function render(now) {
     ctx.restore();
   }
 
-  if (currentBubble) drawBall(ctx, currentBubble.x, currentBubble.y, currentBubble.type, 1, now);
+ if (currentBubble) {
+    drawBall(ctx, currentBubble.x, currentBubble.y, currentBubble.type, 1, now);
+    if (!isShooting && SPECIAL_TIPS[currentBubble.type]) {
+      const tip = SPECIAL_TIPS[currentBubble.type];
+      ctx.save();
+      ctx.font = '700 11px "Be Vietnam Pro","Noto Sans TC",sans-serif';
+      const tw = ctx.measureText(tip).width + 18;
+      const bx = Math.max(10, Math.min(W - tw - 10, W / 2 - tw / 2));
+      const by = SHOOT_Y - 42;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(bx, by, tw, 22, 11); else ctx.rect(bx, by, tw, 22);
+      ctx.fillStyle = INK; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#F28A1E'; ctx.stroke();
+      ctx.fillStyle = '#FFD76A'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(tip, W / 2, by + 11.5);
+      ctx.restore();
+    }
+  }
 
   particles.forEach(function (p) {
     ctx.save(); ctx.globalAlpha = Math.max(0, p.life);
